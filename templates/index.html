@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Persona Intelligence | Customer Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#"><span class="brand-mark">P</span><span>Persona<span>IQ</span></span></a>
+    <nav id="nav">
+      <button class="nav-item active" data-page="overview"><span>⌂</span>Overview</button>
+      <button class="nav-item" data-page="eda"><span>⌁</span>EDA</button>
+      <button class="nav-item" data-page="clustering"><span>◉</span>Clustering</button>
+      <button class="nav-item" data-page="profiles"><span>◎</span>Personas</button>
+      <button class="nav-item" data-page="recommendations"><span>✦</span>Recommendations</button>
+    </nav>
+    <div class="sidebar-footer"><span class="status-dot"></span>Live analytics engine</div>
+  </aside>
+  <main>
+    <header class="topbar">
+      <div><p class="eyebrow">CUSTOMER INTELLIGENCE</p><h1 id="page-title">Overview & KPIs</h1></div>
+      <div class="top-actions"><span id="last-updated"></span><button id="refresh" class="icon-btn" title="Refresh">↻</button></div>
+    </header>
+    <section class="filter-strip">
+      <div class="filter-heading"><strong>Global filters</strong><small>Applied across every page</small></div>
+      <label>Education<select id="education" multiple></select></label>
+      <label>Marital status<select id="marital" multiple></select></label>
+      <label>Age group<select id="age" multiple></select></label>
+      <label>Clusters<input id="k-slider" type="range" min="2" max="7" value="4"><output id="k-value">4</output></label>
+      <button id="apply-filters" class="primary-btn">Apply filters</button>
+    </section>
+    <div id="loading" class="loading">Analyzing customer data…</div>
+    <div id="error-banner" class="error-banner" role="alert"></div>
+    <section id="page-overview" class="page active">
+      <div class="hero"><div><p class="eyebrow">PERSONALITY ANALYSIS</p><h2>Turn customer behavior into <em>clear action.</em></h2><p>Explore income, spending, campaigns, channel behavior, and K-Means personas from one intelligent workspace.</p></div><div class="hero-orb"></div></div>
+      <div class="kpi-grid" id="kpis"></div>
+      <div class="panel"><div class="panel-head"><div><h3>Customer data preview</h3><p>Cleaned and filtered records</p></div><button class="ghost-btn" id="toggle-preview">Show all</button></div><div class="table-wrap"><table id="preview-table"></table></div></div>
+      <div class="panel quality"><h3>Dataset quality</h3><p id="quality-text"></p></div>
+    </section>
+    <section id="page-eda" class="page">
+      <div class="section-head"><div><p class="eyebrow">EXPLORATORY ANALYSIS</p><h2>Behavior patterns</h2></div></div>
+      <div class="chart-grid"><div class="panel chart-panel"><h3>Income vs. Total Spending</h3><canvas id="income-chart"></canvas></div><div class="panel chart-panel"><h3>CVR vs. Income</h3><canvas id="cvr-chart"></canvas></div></div>
+      <div class="panel chart-panel wide"><h3>Key feature correlation</h3><div id="heatmap" class="heatmap"></div></div>
+      <div class="chart-grid"><div class="panel chart-panel"><h3>Spending by product</h3><canvas id="product-chart"></canvas></div><div class="panel chart-panel"><h3>Purchases by channel</h3><canvas id="channel-chart"></canvas></div></div>
+    </section>
+    <section id="page-clustering" class="page">
+      <div class="section-head"><div><p class="eyebrow">K-MEANS + PCA</p><h2>Find natural customer segments</h2></div></div>
+      <div class="panel chart-panel wide"><h3>PCA 2D Cluster Scatter</h3><canvas id="cluster-chart"></canvas></div>
+      <div class="chart-grid"><div class="panel chart-panel"><h3>Elbow Method</h3><canvas id="elbow-chart"></canvas></div><div class="panel chart-panel"><h3>Silhouette Score</h3><canvas id="silhouette-chart"></canvas></div></div>
+    </section>
+    <section id="page-profiles" class="page">
+      <div class="section-head"><div><p class="eyebrow">CUSTOMER PERSONAS</p><h2>Know who each segment is</h2></div></div>
+      <div class="panel table-wrap"><table id="profile-table"></table></div>
+      <div class="chart-grid"><div class="panel chart-panel"><h3>Income vs. Spending by Cluster</h3><canvas id="persona-chart"></canvas></div><div class="panel chart-panel"><h3>Campaign Acceptance & Web Visits</h3><canvas id="campaign-chart"></canvas></div></div>
+    </section>
+    <section id="page-recommendations" class="page">
+      <div class="section-head"><div><p class="eyebrow">ACTIONABLE GROWTH</p><h2>Recommended next moves</h2></div></div>
+      <div id="recommendation-cards" class="recommendation-grid"></div>
+      <div class="panel predictor"><div class="predictor-head"><div><p class="eyebrow">SEGMENT PREDICTOR</p><h3>Predict a customer segment</h3></div><span>Live K-Means model</span></div><form id="predict-form">
+        <label>Income<input name="income" type="number" value="60000" required></label>
+        <label>Total Spending<input name="total_spending" type="number" value="800" required></label>
+        <label>Total Purchases<input name="total_purchases" type="number" value="15" required></label>
+        <label>Total Children<input name="total_children" type="number" value="1" required></label>
+        <label>Age<input name="age" type="number" value="45" required></label>
+        <label>Recency<input name="recency" type="number" value="30" required></label>
+        <label>Tenure Days<input name="tenure_days" type="number" value="500" required></label>
+        <label>CVR<input name="cvr" type="number" step="0.01" value="0.35" required></label>
+        <label>Accepted Campaigns<input name="accepted_cmp" type="number" value="1" required></label>
+        <label>Web Visits<input name="web_visits" type="number" value="5" required></label>
+        <button class="primary-btn" type="submit">Predict segment</button>
+      </form><div id="prediction-result" class="prediction-result"></div></div>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
